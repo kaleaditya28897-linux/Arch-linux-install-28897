@@ -1,0 +1,178 @@
+/* Waybar Style - Tokyo Night Theme */
+
+* {
+    font-family: "JetBrainsMono Nerd Font", "Font Awesome 6 Free", sans-serif;
+    font-size: 13px;
+    min-height: 0;
+}
+
+window#waybar {
+    background: rgba(26, 27, 38, 0.9);
+    border-radius: 10px;
+    color: #c0caf5;
+}
+
+window#waybar.hidden {
+    opacity: 0.2;
+}
+
+tooltip {
+    background: #1a1b26;
+    border: 1px solid #7aa2f7;
+    border-radius: 8px;
+}
+
+tooltip label {
+    color: #c0caf5;
+}
+
+#workspaces {
+    background: rgba(65, 72, 104, 0.4);
+    border-radius: 8px;
+    margin: 5px;
+    padding: 0 5px;
+}
+
+#workspaces button {
+    padding: 2px 8px;
+    color: #c0caf5;
+    background: transparent;
+    border-radius: 6px;
+    margin: 3px 2px;
+    transition: all 0.2s ease;
+}
+
+#workspaces button:hover {
+    background: rgba(122, 162, 247, 0.3);
+    color: #7aa2f7;
+}
+
+#workspaces button.active {
+    background: #7aa2f7;
+    color: #1a1b26;
+}
+
+#workspaces button.urgent {
+    background: #f7768e;
+    color: #1a1b26;
+}
+
+#window {
+    background: rgba(65, 72, 104, 0.4);
+    border-radius: 8px;
+    margin: 5px;
+    padding: 0 12px;
+    color: #c0caf5;
+}
+
+#clock {
+    background: rgba(122, 162, 247, 0.3);
+    border-radius: 8px;
+    margin: 5px;
+    padding: 0 12px;
+    color: #7aa2f7;
+    font-weight: bold;
+}
+
+#cpu {
+    background: rgba(158, 206, 106, 0.3);
+    border-radius: 8px;
+    margin: 5px;
+    padding: 0 12px;
+    color: #9ece6a;
+}
+
+#memory {
+    background: rgba(187, 154, 247, 0.3);
+    border-radius: 8px;
+    margin: 5px;
+    padding: 0 12px;
+    color: #bb9af7;
+}
+
+#battery {
+    background: rgba(224, 175, 104, 0.3);
+    border-radius: 8px;
+    margin: 5px;
+    padding: 0 12px;
+    color: #e0af68;
+}
+
+#battery.charging {
+    background: rgba(158, 206, 106, 0.3);
+    color: #9ece6a;
+}
+
+#battery.warning:not(.charging) {
+    background: rgba(224, 175, 104, 0.5);
+    color: #e0af68;
+}
+
+#battery.critical:not(.charging) {
+    background: rgba(247, 118, 142, 0.5);
+    color: #f7768e;
+    animation: blink 0.5s linear infinite alternate;
+}
+
+@keyframes blink {
+    to {
+        background: rgba(247, 118, 142, 0.8);
+        color: #1a1b26;
+    }
+}
+
+#network {
+    background: rgba(125, 207, 255, 0.3);
+    border-radius: 8px;
+    margin: 5px;
+    padding: 0 12px;
+    color: #7dcfff;
+}
+
+#network.disconnected {
+    background: rgba(247, 118, 142, 0.3);
+    color: #f7768e;
+}
+
+#pulseaudio {
+    background: rgba(247, 118, 142, 0.3);
+    border-radius: 8px;
+    margin: 5px;
+    padding: 0 12px;
+    color: #f7768e;
+}
+
+#pulseaudio.muted {
+    background: rgba(65, 72, 104, 0.4);
+    color: #414868;
+}
+
+#tray {
+    background: rgba(65, 72, 104, 0.4);
+    border-radius: 8px;
+    margin: 5px;
+    padding: 0 8px;
+}
+
+#tray > .passive {
+    -gtk-icon-effect: dim;
+}
+
+#tray > .needs-attention {
+    -gtk-icon-effect: highlight;
+    background: rgba(247, 118, 142, 0.3);
+}
+
+#custom-power {
+    background: rgba(247, 118, 142, 0.3);
+    border-radius: 8px;
+    margin: 5px;
+    padding: 0 12px;
+    color: #f7768e;
+    transition: all 0.2s ease;
+}
+
+#custom-power:hover {
+    background: #f7768e;
+    color: #1a1b26;
+}

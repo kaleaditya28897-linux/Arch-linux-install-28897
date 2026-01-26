@@ -1,0 +1,335 @@
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║                      Zsh Configuration                           ║
+# ║                    Omarchy-Inspired Setup                        ║
+# ╚══════════════════════════════════════════════════════════════════╝
+
+# ── Environment Variables ─────────────────────────────────────────────
+export EDITOR="nvim"
+export VISUAL="nvim"
+export BROWSER="firefox"
+export TERMINAL="alacritty"
+export PAGER="less"
+
+# XDG Base Directory Specification
+export XDG_CONFIG_HOME="$HOME/.config"
+export XDG_DATA_HOME="$HOME/.local/share"
+export XDG_CACHE_HOME="$HOME/.cache"
+export XDG_STATE_HOME="$HOME/.local/state"
+
+# Path
+export PATH="$HOME/.local/bin:$HOME/bin:$HOME/.cargo/bin:$HOME/go/bin:$HOME/.npm-global/bin:$PATH"
+
+# Language specific
+export GOPATH="$HOME/go"
+export CARGO_HOME="$HOME/.cargo"
+export RUSTUP_HOME="$HOME/.rustup"
+
+# History
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=50000
+SAVEHIST=50000
+setopt HIST_IGNORE_DUPS
+setopt HIST_IGNORE_ALL_DUPS
+setopt HIST_FIND_NO_DUPS
+setopt HIST_SAVE_NO_DUPS
+setopt HIST_REDUCE_BLANKS
+setopt SHARE_HISTORY
+setopt EXTENDED_HISTORY
+setopt INC_APPEND_HISTORY
+
+# ── Zsh Options ───────────────────────────────────────────────────────
+setopt AUTO_CD
+setopt AUTO_PUSHD
+setopt PUSHD_IGNORE_DUPS
+setopt PUSHD_SILENT
+setopt CORRECT
+setopt CORRECT_ALL
+setopt NO_BEEP
+setopt EXTENDED_GLOB
+setopt NOMATCH
+setopt INTERACTIVE_COMMENTS
+
+# ── Completion System ─────────────────────────────────────────────────
+autoload -Uz compinit
+compinit -d "$XDG_CACHE_HOME/zsh/zcompdump-$ZSH_VERSION"
+
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|=*' 'l:|=* r:|=*'
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+zstyle ':completion:*' special-dirs true
+zstyle ':completion:*:*:kill:*:processes' list-colors '=(#b) #([0-9]#) ([0-9a-z-]#)*=01;34=0=01'
+zstyle ':completion:*:descriptions' format '%F{green}-- %d --%f'
+zstyle ':completion:*:warnings' format '%F{red}-- no matches found --%f'
+
+# ── Key Bindings ──────────────────────────────────────────────────────
+bindkey -e  # Emacs mode
+bindkey '^[[A' history-search-backward
+bindkey '^[[B' history-search-forward
+bindkey '^[[H' beginning-of-line
+bindkey '^[[F' end-of-line
+bindkey '^[[3~' delete-char
+bindkey '^[[1;5C' forward-word
+bindkey '^[[1;5D' backward-word
+
+# ── Plugins ───────────────────────────────────────────────────────────
+# Zsh Syntax Highlighting
+if [ -f /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]; then
+    source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+fi
+
+# Zsh Autosuggestions
+if [ -f /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]; then
+    source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+    ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#565f89'
+    ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+fi
+
+# ── Aliases ───────────────────────────────────────────────────────────
+# General
+alias c='clear'
+alias q='exit'
+alias ..='cd ..'
+alias ...='cd ../..'
+alias ....='cd ../../..'
+alias ~='cd ~'
+
+# List directory (using eza if available)
+if command -v eza &> /dev/null; then
+    alias ls='eza --icons --group-directories-first'
+    alias ll='eza -la --icons --group-directories-first'
+    alias la='eza -a --icons --group-directories-first'
+    alias lt='eza -T --icons --level=2'
+    alias l='eza -l --icons --group-directories-first'
+else
+    alias ls='ls --color=auto'
+    alias ll='ls -la'
+    alias la='ls -A'
+    alias l='ls -lh'
+fi
+
+# Better defaults
+alias cat='bat --style=plain 2>/dev/null || cat'
+alias grep='grep --color=auto'
+alias diff='diff --color=auto'
+alias df='df -h'
+alias du='du -h'
+alias free='free -h'
+alias mkdir='mkdir -pv'
+alias cp='cp -iv'
+alias mv='mv -iv'
+alias rm='rm -Iv'
+alias ln='ln -iv'
+
+# Git
+alias g='git'
+alias ga='git add'
+alias gaa='git add --all'
+alias gc='git commit -m'
+alias gca='git commit -am'
+alias gco='git checkout'
+alias gcb='git checkout -b'
+alias gd='git diff'
+alias gds='git diff --staged'
+alias gf='git fetch'
+alias gl='git log --oneline --graph --decorate'
+alias gp='git push'
+alias gpl='git pull'
+alias gs='git status -sb'
+alias gb='git branch'
+alias gm='git merge'
+alias gr='git remote -v'
+alias gst='git stash'
+alias gstp='git stash pop'
+
+# Docker
+alias d='docker'
+alias dc='docker compose'
+alias dps='docker ps'
+alias dpsa='docker ps -a'
+alias di='docker images'
+alias dex='docker exec -it'
+alias dl='docker logs -f'
+alias drm='docker rm $(docker ps -aq)'
+alias drmi='docker rmi $(docker images -q)'
+
+# Kubernetes
+alias k='kubectl'
+alias kgp='kubectl get pods'
+alias kgs='kubectl get services'
+alias kgd='kubectl get deployments'
+alias kga='kubectl get all'
+alias kd='kubectl describe'
+alias kl='kubectl logs -f'
+alias kex='kubectl exec -it'
+
+# Python
+alias py='python'
+alias py3='python3'
+alias pip='pip3'
+alias venv='python -m venv'
+alias activate='source ./venv/bin/activate'
+
+# Package management
+alias pac='sudo pacman'
+alias pacs='sudo pacman -S'
+alias pacss='pacman -Ss'
+alias pacr='sudo pacman -Rns'
+alias pacu='sudo pacman -Syu'
+alias pacq='pacman -Q'
+alias yays='yay -S'
+alias yayss='yay -Ss'
+alias yayu='yay -Syu'
+
+# System
+alias sys='systemctl'
+alias ssys='sudo systemctl'
+alias jctl='journalctl -xe'
+alias reload='source ~/.zshrc'
+alias paths='echo -e ${PATH//:/\\n}'
+
+# Network
+alias myip='curl -s https://ipinfo.io/ip'
+alias localip='ip addr show | grep "inet " | grep -v 127.0.0.1 | awk "{print \$2}" | cut -d/ -f1'
+alias ports='ss -tulanp'
+alias ping='ping -c 5'
+
+# Pentesting aliases
+alias nmap-quick='nmap -sC -sV -oA nmap_quick'
+alias nmap-full='nmap -sC -sV -p- -oA nmap_full'
+alias nmap-udp='sudo nmap -sU --top-ports 100 -oA nmap_udp'
+alias nmap-vuln='nmap --script vuln -oA nmap_vuln'
+alias msfconsole='msfconsole -q'
+alias serve='python3 -m http.server 8080'
+alias listen='nc -lvnp'
+alias www='cd /var/www/html'
+
+# Safety nets
+alias chown='chown --preserve-root'
+alias chmod='chmod --preserve-root'
+alias chgrp='chgrp --preserve-root'
+
+# ── Functions ─────────────────────────────────────────────────────────
+# Create and enter directory
+mkcd() {
+    mkdir -p "$1" && cd "$1"
+}
+
+# Extract various archive formats
+extract() {
+    if [ -f "$1" ]; then
+        case "$1" in
+            *.tar.bz2) tar xjf "$1" ;;
+            *.tar.gz)  tar xzf "$1" ;;
+            *.tar.xz)  tar xJf "$1" ;;
+            *.bz2)     bunzip2 "$1" ;;
+            *.rar)     unrar x "$1" ;;
+            *.gz)      gunzip "$1" ;;
+            *.tar)     tar xf "$1" ;;
+            *.tbz2)    tar xjf "$1" ;;
+            *.tgz)     tar xzf "$1" ;;
+            *.zip)     unzip "$1" ;;
+            *.Z)       uncompress "$1" ;;
+            *.7z)      7z x "$1" ;;
+            *)         echo "'$1' cannot be extracted" ;;
+        esac
+    else
+        echo "'$1' is not a valid file"
+    fi
+}
+
+# Find file by name
+ff() {
+    find . -type f -iname "*$1*" 2>/dev/null
+}
+
+# Find directory by name
+fd() {
+    find . -type d -iname "*$1*" 2>/dev/null
+}
+
+# Search in files
+fif() {
+    grep -rin "$1" . 2>/dev/null
+}
+
+# Quick HTTP server
+serve() {
+    local port="${1:-8080}"
+    python3 -m http.server "$port"
+}
+
+# Get weather
+weather() {
+    curl -s "wttr.in/${1:-}"
+}
+
+# Quick notes
+note() {
+    local file="$HOME/Documents/notes.md"
+    if [ $# -eq 0 ]; then
+        $EDITOR "$file"
+    else
+        echo "$(date '+%Y-%m-%d %H:%M'): $*" >> "$file"
+    fi
+}
+
+# Git clone and cd
+gclone() {
+    git clone "$1" && cd "$(basename "$1" .git)"
+}
+
+# Docker shell
+dsh() {
+    docker exec -it "$1" /bin/sh -c "command -v bash &> /dev/null && exec bash || exec sh"
+}
+
+# ── Tool Integrations ─────────────────────────────────────────────────
+# Starship prompt
+if command -v starship &> /dev/null; then
+    eval "$(starship init zsh)"
+fi
+
+# Zoxide (smart cd)
+if command -v zoxide &> /dev/null; then
+    eval "$(zoxide init zsh)"
+    alias cd='z'
+fi
+
+# FZF
+if [ -f /usr/share/fzf/key-bindings.zsh ]; then
+    source /usr/share/fzf/key-bindings.zsh
+fi
+if [ -f /usr/share/fzf/completion.zsh ]; then
+    source /usr/share/fzf/completion.zsh
+fi
+
+# FZF config
+export FZF_DEFAULT_OPTS="
+    --color=bg+:#414868,bg:#1a1b26,spinner:#7aa2f7,hl:#f7768e
+    --color=fg:#c0caf5,header:#f7768e,info:#e0af68,pointer:#7aa2f7
+    --color=marker:#9ece6a,fg+:#c0caf5,prompt:#7aa2f7,hl+:#f7768e
+    --height 40% --layout=reverse --border"
+
+if command -v fd &> /dev/null; then
+    export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
+    export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+fi
+
+# Direnv
+if command -v direnv &> /dev/null; then
+    eval "$(direnv hook zsh)"
+fi
+
+# ── Startup ───────────────────────────────────────────────────────────
+# Display system info on login
+if command -v fastfetch &> /dev/null; then
+    fastfetch
+elif command -v neofetch &> /dev/null; then
+    neofetch
+fi
+
+# Welcome message
+echo ""
+echo "Welcome back, $(whoami)!"
+echo "Today is $(date '+%A, %B %d, %Y')"
+echo ""

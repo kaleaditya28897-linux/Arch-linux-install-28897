@@ -1,0 +1,65 @@
+/* Wofi Style - Tokyo Night Theme */
+
+window {
+    margin: 0px;
+    border: 2px solid #7aa2f7;
+    border-radius: 12px;
+    background-color: #1a1b26;
+    font-family: "JetBrainsMono Nerd Font", monospace;
+    font-size: 14px;
+}
+
+#input {
+    margin: 10px;
+    border: 2px solid #414868;
+    border-radius: 8px;
+    color: #c0caf5;
+    background-color: #24283b;
+    padding: 10px;
+}
+
+#input:focus {
+    border-color: #7aa2f7;
+}
+
+#inner-box {
+    margin: 5px;
+    border: none;
+    background-color: transparent;
+}
+
+#outer-box {
+    margin: 5px;
+    border: none;
+    background-color: transparent;
+}
+
+#scroll {
+    margin: 0px;
+    border: none;
+}
+
+#text {
+    margin: 5px;
+    border: none;
+    color: #c0caf5;
+}
+
+#entry {
+    margin: 5px;
+    border-radius: 8px;
+    padding: 5px 10px;
+}
+
+#entry:selected {
+    background-color: #7aa2f7;
+    color: #1a1b26;
+}
+
+#entry:hover {
+    background-color: rgba(122, 162, 247, 0.3);
+}
+
+#text:selected {
+    color: #1a1b26;
+}

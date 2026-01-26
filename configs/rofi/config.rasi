@@ -1,0 +1,155 @@
+/* Rofi Configuration - Tokyo Night Theme */
+
+configuration {
+    modi: "drun,run,window";
+    show-icons: true;
+    icon-theme: "Papirus-Dark";
+    terminal: "alacritty";
+    drun-display-format: "{name}";
+    location: 0;
+    disable-history: false;
+    hide-scrollbar: true;
+    sidebar-mode: false;
+}
+
+@theme "tokyo-night"
+
+* {
+    font: "JetBrainsMono Nerd Font 12";
+    background: #1a1b26;
+    background-alt: #24283b;
+    foreground: #c0caf5;
+    selected: #7aa2f7;
+    active: #9ece6a;
+    urgent: #f7768e;
+}
+
+window {
+    transparency: "real";
+    background-color: @background;
+    text-color: @foreground;
+    border: 2px;
+    border-color: @selected;
+    border-radius: 12px;
+    width: 600px;
+    location: center;
+    anchor: center;
+    x-offset: 0;
+    y-offset: 0;
+}
+
+prompt {
+    enabled: true;
+    padding: 8px;
+    background-color: @background-alt;
+    text-color: @foreground;
+    border-radius: 8px;
+    margin: 10px 10px 0 10px;
+}
+
+textbox-prompt-colon {
+    expand: false;
+    str: " ";
+    background-color: @background-alt;
+    text-color: @selected;
+    padding: 8px 0 8px 12px;
+    border-radius: 8px 0 0 8px;
+    margin: 10px 0 0 10px;
+}
+
+entry {
+    background-color: @background-alt;
+    text-color: @foreground;
+    placeholder-color: #565f89;
+    expand: true;
+    horizontal-align: 0;
+    placeholder: "Search...";
+    blink: true;
+    padding: 8px;
+    border-radius: 0 8px 8px 0;
+    margin: 10px 10px 0 0;
+}
+
+inputbar {
+    children: [ textbox-prompt-colon, entry ];
+    background-color: @background;
+    text-color: @foreground;
+    expand: false;
+}
+
+case-indicator {
+    background-color: @background;
+    text-color: @foreground;
+}
+
+listview {
+    background-color: @background;
+    columns: 1;
+    lines: 8;
+    spacing: 4px;
+    cycle: true;
+    dynamic: true;
+    layout: vertical;
+    margin: 10px;
+}
+
+mainbox {
+    background-color: @background;
+    children: [ inputbar, listview ];
+    spacing: 10px;
+    padding: 10px;
+}
+
+element {
+    background-color: @background;
+    text-color: @foreground;
+    orientation: horizontal;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+element-icon {
+    background-color: transparent;
+    text-color: inherit;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+    size: 24px;
+    border: 0;
+    margin: 0 10px 0 0;
+}
+
+element-text {
+    background-color: transparent;
+    text-color: inherit;
+    expand: true;
+    horizontal-align: 0;
+    vertical-align: 0.5;
+}
+
+element selected {
+    background-color: @selected;
+    text-color: @background;
+    border-radius: 8px;
+}
+
+element.active,
+element.selected.urgent {
+    background-color: @active;
+    text-color: @background;
+    border-radius: 8px;
+}
+
+element.selected.urgent {
+    background-color: @urgent;
+}
+
+element.urgent,
+element.selected.active {
+    background-color: @urgent;
+    text-color: @background;
+    border-radius: 8px;
+}
+
+element.selected.active {
+    background-color: @active;
+}

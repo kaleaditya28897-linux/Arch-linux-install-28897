@@ -1,0 +1,168 @@
+# Starship Prompt Configuration - Minimal & Clean
+
+# Timeout for commands
+command_timeout = 1000
+
+# Newline at the start
+add_newline = true
+
+# Format
+format = """
+[](#7aa2f7)\
+$os\
+$username\
+[](bg:#bb9af7 fg:#7aa2f7)\
+$directory\
+[](fg:#bb9af7 bg:#9ece6a)\
+$git_branch\
+$git_status\
+[](fg:#9ece6a bg:#e0af68)\
+$c\
+$rust\
+$golang\
+$python\
+$nodejs\
+$java\
+$kotlin\
+[](fg:#e0af68 bg:#7dcfff)\
+$docker_context\
+$kubernetes\
+[](fg:#7dcfff bg:#f7768e)\
+$time\
+[ ](fg:#f7768e)\
+$line_break\
+$character"""
+
+# Continuation prompt
+continuation_prompt = "▶▶ "
+
+# OS
+[os]
+disabled = false
+style = "bg:#7aa2f7 fg:#1a1b26"
+format = '[ $symbol ]($style)'
+
+[os.symbols]
+Arch = ""
+Debian = ""
+Fedora = ""
+Linux = ""
+Macos = ""
+Ubuntu = ""
+Windows = ""
+
+# Username
+[username]
+show_always = true
+style_user = "bg:#7aa2f7 fg:#1a1b26"
+style_root = "bg:#f7768e fg:#1a1b26"
+format = '[$user ]($style)'
+disabled = false
+
+# Directory
+[directory]
+style = "bg:#bb9af7 fg:#1a1b26"
+format = "[ $path ]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+
+[directory.substitutions]
+"Documents" = "󰈙 "
+"Downloads" = " "
+"Music" = " "
+"Pictures" = " "
+"Projects" = " "
+
+# Git Branch
+[git_branch]
+symbol = ""
+style = "bg:#9ece6a fg:#1a1b26"
+format = '[ $symbol $branch ]($style)'
+
+# Git Status
+[git_status]
+style = "bg:#9ece6a fg:#1a1b26"
+format = '[$all_status$ahead_behind ]($style)'
+
+# Languages
+[c]
+symbol = " "
+style = "bg:#e0af68 fg:#1a1b26"
+format = '[ $symbol ($version) ]($style)'
+
+[rust]
+symbol = ""
+style = "bg:#e0af68 fg:#1a1b26"
+format = '[ $symbol ($version) ]($style)'
+
+[golang]
+symbol = ""
+style = "bg:#e0af68 fg:#1a1b26"
+format = '[ $symbol ($version) ]($style)'
+
+[python]
+symbol = ""
+style = "bg:#e0af68 fg:#1a1b26"
+format = '[ $symbol ($version) ]($style)'
+
+[nodejs]
+symbol = ""
+style = "bg:#e0af68 fg:#1a1b26"
+format = '[ $symbol ($version) ]($style)'
+
+[java]
+symbol = " "
+style = "bg:#e0af68 fg:#1a1b26"
+format = '[ $symbol ($version) ]($style)'
+
+[kotlin]
+symbol = ""
+style = "bg:#e0af68 fg:#1a1b26"
+format = '[ $symbol ($version) ]($style)'
+
+# Docker
+[docker_context]
+symbol = ""
+style = "bg:#7dcfff fg:#1a1b26"
+format = '[ $symbol $context ]($style)'
+
+# Kubernetes
+[kubernetes]
+disabled = false
+symbol = "󱃾"
+style = "bg:#7dcfff fg:#1a1b26"
+format = '[ $symbol $context ]($style)'
+
+# Time
+[time]
+disabled = false
+time_format = "%R"
+style = "bg:#f7768e fg:#1a1b26"
+format = '[  $time ]($style)'
+
+# Character
+[character]
+success_symbol = "[❯](bold #9ece6a)"
+error_symbol = "[❯](bold #f7768e)"
+vimcmd_symbol = "[❮](bold #9ece6a)"
+
+# Package version
+[package]
+disabled = true
+
+# Battery (for laptops)
+[battery]
+full_symbol = "󰁹"
+charging_symbol = "󰂄"
+discharging_symbol = "󰂃"
+
+[[battery.display]]
+threshold = 20
+style = "bold #f7768e"
+
+# Memory usage
+[memory_usage]
+disabled = true
+threshold = 75
+symbol = "󰍛 "
+style = "bold #f7768e"

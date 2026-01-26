@@ -7,9 +7,7 @@
 set -e
 
 # Colors
-RED='\033[0;31m'
 GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m'
 
@@ -19,6 +17,10 @@ print_info() {
 
 print_success() {
     echo -e "${GREEN}[CHROOT]${NC} $1"
+}
+
+print_error() {
+    echo -e "\033[0;31m[ERROR]\033[0m $1"
 }
 
 # Source variables from main installer
@@ -31,7 +33,7 @@ fi
 
 # Set timezone
 print_info "Setting timezone to $TIMEZONE..."
-ln -sf /usr/share/zoneinfo/$TIMEZONE /etc/localtime
+ln -sf "/usr/share/zoneinfo/${TIMEZONE}" /etc/localtime
 hwclock --systohc
 
 # Set locale
@@ -113,12 +115,12 @@ mkinitcpio -P
 
 # Create directories for user
 print_info "Setting up user directories..."
-mkdir -p /home/$USERNAME/{Documents,Downloads,Pictures,Videos,Projects,Scripts}
-chown -R $USERNAME:$USERNAME /home/$USERNAME
+mkdir -p "/home/${USERNAME}"/{Documents,Downloads,Pictures,Videos,Projects,Scripts}
+chown -R "${USERNAME}:${USERNAME}" "/home/${USERNAME}"
 
 # Set up basic shell configuration
 print_info "Setting up shell configuration..."
-cat > /home/$USERNAME/.zshrc << 'ZSHRC'
+cat > "/home/${USERNAME}/.zshrc" << 'ZSHRC'
 # Basic zsh configuration - will be replaced by post-install
 export PATH="$HOME/.local/bin:$HOME/bin:$PATH"
 export EDITOR="vim"
@@ -151,7 +153,7 @@ PS1='%F{green}%n@%m%f:%F{blue}%~%f$ '
 command -v fastfetch &> /dev/null && fastfetch || command -v neofetch &> /dev/null && neofetch
 ZSHRC
 
-chown $USERNAME:$USERNAME /home/$USERNAME/.zshrc
+chown "${USERNAME}:${USERNAME}" "/home/${USERNAME}/.zshrc"
 
 print_success "Chroot configuration complete!"
 echo ""

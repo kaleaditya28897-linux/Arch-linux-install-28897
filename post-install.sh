@@ -215,6 +215,8 @@ install_hyprland() {
         qt5-wayland
         qt6-wayland
         polkit-kde-agent
+        hyprpaper
+        hyprpicker
     )
 
     # Utilities and tools
@@ -274,8 +276,6 @@ install_hyprland() {
 
     # AUR packages for Hyprland
     local aur_hyprland=(
-        hyprpaper
-        hyprpicker
         wlogout
         swaylock-effects
     )

@@ -205,6 +205,11 @@ get_user_config() {
     # Swap size
     read -p "Enter swap size [8G]: " input_swap
     SWAP_SIZE=${input_swap:-$SWAP_SIZE}
+    # Normalize swap size (ensure it ends with G)
+    SWAP_SIZE="${SWAP_SIZE^^}"  # Convert to uppercase
+    SWAP_SIZE="${SWAP_SIZE%GB}"  # Remove GB suffix if present
+    SWAP_SIZE="${SWAP_SIZE%G}"   # Remove G suffix if present
+    SWAP_SIZE="${SWAP_SIZE}G"    # Add G suffix
 
     # Feature selection
     echo ""
@@ -482,7 +487,7 @@ echo "Setting root password..."
 echo "root:\$ROOT_PASSWORD" | chpasswd
 
 echo "Creating user \$USERNAME..."
-useradd -m -G wheel,audio,video,storage,optical,network,power -s /bin/zsh \$USERNAME
+useradd -m -G wheel,audio,video,storage,optical,network,power -s /bin/zsh "\$USERNAME"
 echo "\$USERNAME:\$USER_PASSWORD" | chpasswd
 
 echo "Configuring sudo..."
@@ -492,7 +497,7 @@ echo "Installing GRUB bootloader..."
 if [ "\$IS_UEFI" = "true" ]; then
     grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=GRUB
 else
-    grub-install --target=i386-pc \$DISK
+    grub-install --target=i386-pc "\$DISK"
 fi
 grub-mkconfig -o /boot/grub/grub.cfg
 

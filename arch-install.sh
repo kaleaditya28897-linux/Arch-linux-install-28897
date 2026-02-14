@@ -37,6 +37,7 @@ MOUNT_POINT="/mnt"
 SWAP_SIZE="8G"
 EFI_SIZE="512M"
 BOOT_SIZE="1G"
+DEFAULT_SHELL="/bin/zsh"
 
 # Feature flags
 INSTALL_DESKTOP=true
@@ -92,6 +93,15 @@ print_step() {
     echo -e "${CYAN}  $1${NC}"
     echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
     echo ""
+}
+
+resolve_shell_path() {
+    case "$1" in
+        bash|/bin/bash) echo "/bin/bash" ;;
+        fish|fsh|/usr/bin/fish|/bin/fish) echo "/usr/bin/fish" ;;
+        zsh|/bin/zsh|"") echo "/bin/zsh" ;;
+        *) print_warning "Unsupported shell '$1', defaulting to zsh"; echo "/bin/zsh" ;;
+    esac
 }
 
 # Check if running as root
@@ -191,6 +201,10 @@ get_user_config() {
     # Keyboard layout
     read -p "Enter keyboard layout [us]: " input_keymap
     KEYMAP=${input_keymap:-$KEYMAP}
+
+    # Shell selection
+    read -p "Choose default shell [zsh/bash/fish] [zsh]: " input_shell
+    DEFAULT_SHELL=$(resolve_shell_path "${input_shell:-zsh}")
 
     # Disk selection
     list_disks
@@ -389,6 +403,7 @@ install_base() {
         texinfo \
         bash-completion \
         zsh \
+        fish \
         openssh \
         htop \
         btop \
@@ -435,6 +450,7 @@ TIMEZONE="$TIMEZONE"
 LOCALE="$LOCALE"
 KEYMAP="$KEYMAP"
 DISK="$DISK"
+DEFAULT_SHELL="$DEFAULT_SHELL"
 INSTALL_DESKTOP=$INSTALL_DESKTOP
 INSTALL_DEV_TOOLS=$INSTALL_DEV_TOOLS
 INSTALL_PENTEST_TOOLS=$INSTALL_PENTEST_TOOLS
@@ -486,8 +502,16 @@ HOSTS
 echo "Setting root password..."
 echo "root:\$ROOT_PASSWORD" | chpasswd
 
+SHELL_PATH="\$DEFAULT_SHELL"
+case "\$SHELL_PATH" in
+    bash|/bin/bash) SHELL_PATH="/bin/bash" ;;
+    fish|fsh|/usr/bin/fish|/bin/fish) SHELL_PATH="/usr/bin/fish" ;;
+    zsh|/bin/zsh|"") SHELL_PATH="/bin/zsh" ;;
+    *) SHELL_PATH="/bin/zsh" ;;
+esac
+
 echo "Creating user \$USERNAME..."
-useradd -m -G wheel,audio,video,storage,optical,network,power -s /bin/zsh "\$USERNAME"
+useradd -m -G wheel,audio,video,storage,optical,network,power -s "\$SHELL_PATH" "\$USERNAME"
 echo "\$USERNAME:\$USER_PASSWORD" | chpasswd
 
 echo "Configuring sudo..."
@@ -504,6 +528,90 @@ grub-mkconfig -o /boot/grub/grub.cfg
 echo "Enabling services..."
 systemctl enable NetworkManager
 systemctl enable sshd
+
+case "\$SHELL_PATH" in
+    /bin/zsh)
+        cat > "/home/\${USERNAME}/.zshrc" << 'ZSHRC'
+# Basic zsh configuration - will be replaced by post-install
+export PATH="\$HOME/.local/bin:\$HOME/bin:\$PATH"
+export EDITOR="vim"
+export VISUAL="vim"
+
+# History
+HISTFILE=~/.zsh_history
+HISTSIZE=10000
+SAVEHIST=10000
+setopt appendhistory
+setopt sharehistory
+setopt hist_ignore_dups
+
+# Basic aliases
+alias ls='ls --color=auto'
+alias ll='ls -la'
+alias la='ls -A'
+alias l='ls -CF'
+alias grep='grep --color=auto'
+alias df='df -h'
+alias du='du -h'
+alias free='free -h'
+alias ..='cd ..'
+alias ...='cd ../..'
+
+# Basic prompt (will be enhanced later)
+PS1='%F{green}%n@%m%f:%F{blue}%~%f$ '
+
+# Run neofetch on login (if available)
+command -v fastfetch &> /dev/null && fastfetch || command -v neofetch &> /dev/null && neofetch
+ZSHRC
+        chown "\${USERNAME}:\${USERNAME}" "/home/\${USERNAME}/.zshrc"
+        ;;
+    /bin/bash)
+        cat > "/home/\${USERNAME}/.bashrc" << 'BASHRC'
+# Basic bash configuration - will be replaced by post-install if needed
+export PATH="$HOME/.local/bin:$HOME/bin:$PATH"
+export EDITOR="vim"
+export VISUAL="vim"
+
+# Simple prompt
+PS1='\[\e[32m\]\u@\h\[\e[0m\]:\[\e[34m\]\w\[\e[0m\]\\$ '
+
+# Show system info on login
+if command -v fastfetch >/dev/null 2>&1; then
+    fastfetch
+elif command -v neofetch >/dev/null 2>&1; then
+    neofetch
+fi
+BASHRC
+        chown "\${USERNAME}:\${USERNAME}" "/home/\${USERNAME}/.bashrc"
+        ;;
+    /usr/bin/fish)
+        mkdir -p "/home/\${USERNAME}/.config/fish"
+        cat > "/home/\${USERNAME}/.config/fish/config.fish" << 'FISH'
+# Basic fish configuration - will be replaced by post-install if needed
+set -gx PATH $HOME/.local/bin $HOME/bin $PATH
+
+# Simple prompt
+function fish_prompt
+    set_color green
+    printf '%s@%s' $USER (hostname -s)
+    set_color normal
+    printf ':'
+    set_color blue
+    printf '%s' (prompt_pwd)
+    set_color normal
+    printf '$ '
+end
+
+# Show system info on login
+if type -q fastfetch
+    fastfetch
+else if type -q neofetch
+    neofetch
+end
+FISH
+        chown -R "\${USERNAME}:\${USERNAME}" "/home/\${USERNAME}/.config/fish"
+        ;;
+esac
 
 echo "System configuration complete!"
 CHROOT

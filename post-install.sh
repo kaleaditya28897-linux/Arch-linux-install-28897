@@ -30,6 +30,7 @@ else
     INSTALL_PENTEST_TOOLS=true
     INSTALL_OFFICE=true
 fi
+DEFAULT_SHELL=${DEFAULT_SHELL:-$SHELL}
 
 # Print functions
 print_banner() {
@@ -66,6 +67,15 @@ print_step() {
     echo -e "${CYAN}  $1${NC}"
     echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
     echo ""
+}
+
+resolve_shell_path() {
+    case "$1" in
+        bash|/bin/bash) echo "/bin/bash" ;;
+        fish|fsh|/usr/bin/fish|/bin/fish) echo "/usr/bin/fish" ;;
+        zsh|/bin/zsh|"") echo "/bin/zsh" ;;
+        *) print_warning "Unsupported shell '$1', defaulting to zsh"; echo "/bin/zsh" ;;
+    esac
 }
 
 # Check if running as regular user (not root)
@@ -711,25 +721,40 @@ install_office() {
 setup_shell() {
     print_step "Setting Up Shell Environment"
 
-    # Install zsh plugins and tools
-    sudo pacman -S --needed --noconfirm \
-        zsh \
-        zsh-autosuggestions \
-        zsh-syntax-highlighting \
-        zsh-completions \
-        starship
+    local shell_path
+    shell_path=$(resolve_shell_path "$DEFAULT_SHELL")
+    DEFAULT_SHELL="$shell_path"
 
-    # Copy zsh config
-    if [ -f "$SCRIPT_DIR/configs/zshrc" ]; then
-        cp "$SCRIPT_DIR/configs/zshrc" ~/.zshrc
-    fi
+    case "$shell_path" in
+        /bin/bash)
+            sudo pacman -S --needed --noconfirm bash bash-completion starship
+            [ "$SHELL" != "$shell_path" ] && chsh -s "$shell_path"
+            ;;
+        /usr/bin/fish)
+            sudo pacman -S --needed --noconfirm fish starship
+            mkdir -p ~/.config/fish
+            if [ -f "$SCRIPT_DIR/configs/config.fish" ]; then
+                cp "$SCRIPT_DIR/configs/config.fish" ~/.config/fish/config.fish
+            fi
+            [ "$SHELL" != "$shell_path" ] && chsh -s "$shell_path"
+            ;;
+        *)
+            sudo pacman -S --needed --noconfirm \
+                zsh \
+                zsh-autosuggestions \
+                zsh-syntax-highlighting \
+                zsh-completions \
+                starship
 
-    # Set zsh as default shell
-    if [ "$SHELL" != "/bin/zsh" ]; then
-        chsh -s /bin/zsh
-    fi
+            if [ -f "$SCRIPT_DIR/configs/zshrc" ]; then
+                cp "$SCRIPT_DIR/configs/zshrc" ~/.zshrc
+            fi
 
-    print_success "Shell environment configured"
+            [ "$SHELL" != "$shell_path" ] && chsh -s "$shell_path"
+            ;;
+    esac
+
+    print_success "Shell environment configured for $shell_path"
 }
 
 # Setup configuration files

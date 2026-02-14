@@ -11,6 +11,7 @@ A comprehensive, opinionated Arch Linux installation script inspired by [omarchy
 - **Development tools** for software engineering
 - **Penetration testing tools** from BlackArch repository
 - **Office and productivity** applications
+- **Selectable shell** during install (Bash, Zsh, or Fish)
 
 ## Quick Start
 

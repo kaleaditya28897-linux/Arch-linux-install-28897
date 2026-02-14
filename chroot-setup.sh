@@ -30,6 +30,13 @@ else
     echo "Error: install-vars.sh not found!"
     exit 1
 fi
+DEFAULT_SHELL=${DEFAULT_SHELL:-/bin/zsh}
+case "$DEFAULT_SHELL" in
+    bash|/bin/bash) SHELL_PATH="/bin/bash" ;;
+    fish|fsh|/usr/bin/fish|/bin/fish) SHELL_PATH="/usr/bin/fish" ;;
+    zsh|/bin/zsh|"") SHELL_PATH="/bin/zsh" ;;
+    *) SHELL_PATH="/bin/zsh" ;;
+esac
 
 # Set timezone
 print_info "Setting timezone to $TIMEZONE..."
@@ -76,7 +83,7 @@ echo "root:$ROOT_PASSWORD" | chpasswd
 
 # Create user
 print_info "Creating user $USERNAME..."
-useradd -m -G wheel,audio,video,storage,optical,network,power,uucp,input -s /bin/zsh "$USERNAME"
+useradd -m -G wheel,audio,video,storage,optical,network,power,uucp,input -s "$SHELL_PATH" "$USERNAME"
 echo "$USERNAME:$USER_PASSWORD" | chpasswd
 
 # Configure sudo
@@ -118,9 +125,10 @@ print_info "Setting up user directories..."
 mkdir -p "/home/${USERNAME}"/{Documents,Downloads,Pictures,Videos,Projects,Scripts}
 chown -R "${USERNAME}:${USERNAME}" "/home/${USERNAME}"
 
-# Set up basic shell configuration
 print_info "Setting up shell configuration..."
-cat > "/home/${USERNAME}/.zshrc" << 'ZSHRC'
+case "$SHELL_PATH" in
+    /bin/zsh)
+        cat > "/home/${USERNAME}/.zshrc" << 'ZSHRC'
 # Basic zsh configuration - will be replaced by post-install
 export PATH="$HOME/.local/bin:$HOME/bin:$PATH"
 export EDITOR="vim"
@@ -152,8 +160,55 @@ PS1='%F{green}%n@%m%f:%F{blue}%~%f$ '
 # Run neofetch on login (if available)
 command -v fastfetch &> /dev/null && fastfetch || command -v neofetch &> /dev/null && neofetch
 ZSHRC
+        chown "${USERNAME}:${USERNAME}" "/home/${USERNAME}/.zshrc"
+        ;;
+    /bin/bash)
+        cat > "/home/${USERNAME}/.bashrc" << 'BASHRC'
+# Basic bash configuration - will be replaced by post-install if needed
+export PATH="$HOME/.local/bin:$HOME/bin:$PATH"
+export EDITOR="vim"
+export VISUAL="vim"
 
-chown "${USERNAME}:${USERNAME}" "/home/${USERNAME}/.zshrc"
+# Simple prompt
+PS1='\[\e[32m\]\u@\h\[\e[0m\]:\[\e[34m\]\w\[\e[0m\]\\$ '
+
+# Show system info on login
+if command -v fastfetch >/dev/null 2>&1; then
+    fastfetch
+elif command -v neofetch >/dev/null 2>&1; then
+    neofetch
+fi
+BASHRC
+        chown "${USERNAME}:${USERNAME}" "/home/${USERNAME}/.bashrc"
+        ;;
+    /usr/bin/fish)
+        mkdir -p "/home/${USERNAME}/.config/fish"
+        cat > "/home/${USERNAME}/.config/fish/config.fish" << 'FISH'
+# Basic fish configuration - will be replaced by post-install if needed
+set -gx PATH $HOME/.local/bin $HOME/bin $PATH
+
+# Simple prompt
+function fish_prompt
+    set_color green
+    printf '%s@%s' $USER (hostname -s)
+    set_color normal
+    printf ':'
+    set_color blue
+    printf '%s' (prompt_pwd)
+    set_color normal
+    printf '$ '
+end
+
+# Show system info on login
+if type -q fastfetch
+    fastfetch
+else if type -q neofetch
+    neofetch
+end
+FISH
+        chown -R "${USERNAME}:${USERNAME}" "/home/${USERNAME}/.config/fish"
+        ;;
+esac
 
 print_success "Chroot configuration complete!"
 echo ""

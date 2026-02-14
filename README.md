@@ -24,7 +24,7 @@ iwctl
 # station wlan0 connect <SSID>
 
 # Download and run the script
-curl -LO https://raw.githubusercontent.com/YOUR_USERNAME/Arch-linux-install/main/arch-install.sh
+curl -LO https://raw.githubusercontent.com/kaleaditya28897-linux/Arch-linux-install/main/arch-install.sh
 chmod +x arch-install.sh
 ./arch-install.sh
 ```
@@ -33,7 +33,7 @@ chmod +x arch-install.sh
 
 ```bash
 pacman -Sy git
-git clone https://github.com/YOUR_USERNAME/Arch-linux-install.git
+git clone https://github.com/kaleaditya28897-linux/Arch-linux-install.git
 cd Arch-linux-install
 ./arch-install.sh
 ```

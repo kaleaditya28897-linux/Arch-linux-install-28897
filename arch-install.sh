@@ -23,6 +23,7 @@ NC='\033[0m' # No Color
 
 # Script directory
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/shell-configs.sh"
 
 # Default values
 HOSTNAME="archbox"
@@ -37,6 +38,7 @@ MOUNT_POINT="/mnt"
 SWAP_SIZE="8G"
 EFI_SIZE="512M"
 BOOT_SIZE="1G"
+DEFAULT_SHELL="/bin/zsh"
 
 # Feature flags
 INSTALL_DESKTOP=true
@@ -191,6 +193,13 @@ get_user_config() {
     # Keyboard layout
     read -p "Enter keyboard layout [us]: " input_keymap
     KEYMAP=${input_keymap:-$KEYMAP}
+
+    # Shell selection
+    read -p "Choose default shell (bash/zsh/fish) [zsh]: " input_shell
+    local resolved_shell
+    resolved_shell=$(resolve_shell_path "${input_shell:-zsh}")
+    DEFAULT_SHELL="$resolved_shell"
+    print_info "Selected shell: $DEFAULT_SHELL"
 
     # Disk selection
     list_disks
@@ -403,6 +412,10 @@ install_base() {
         usbutils \
         pciutils
 
+    case "$DEFAULT_SHELL" in
+        */fish) pacstrap -K "$MOUNT_POINT" fish ;;
+    esac
+
     print_success "Base system installed"
 }
 
@@ -435,6 +448,7 @@ TIMEZONE="$TIMEZONE"
 LOCALE="$LOCALE"
 KEYMAP="$KEYMAP"
 DISK="$DISK"
+DEFAULT_SHELL="$DEFAULT_SHELL"
 INSTALL_DESKTOP=$INSTALL_DESKTOP
 INSTALL_DEV_TOOLS=$INSTALL_DEV_TOOLS
 INSTALL_PENTEST_TOOLS=$INSTALL_PENTEST_TOOLS
@@ -464,6 +478,9 @@ set -e
 
 # Source variables
 source /root/arch-install/install-vars.sh
+if [ -f /root/arch-install/shell-configs.sh ]; then
+    source /root/arch-install/shell-configs.sh
+fi
 
 echo "Setting timezone..."
 ln -sf /usr/share/zoneinfo/\$TIMEZONE /etc/localtime
@@ -486,8 +503,14 @@ HOSTS
 echo "Setting root password..."
 echo "root:\$ROOT_PASSWORD" | chpasswd
 
+if declare -f resolve_shell_path >/dev/null 2>&1; then
+    SHELL_PATH=\$(resolve_shell_path "\$DEFAULT_SHELL")
+else
+    SHELL_PATH="/bin/zsh"
+fi
+
 echo "Creating user \$USERNAME..."
-useradd -m -G wheel,audio,video,storage,optical,network,power -s /bin/zsh "\$USERNAME"
+useradd -m -G wheel,audio,video,storage,optical,network,power -s "\$SHELL_PATH" "\$USERNAME"
 echo "\$USERNAME:\$USER_PASSWORD" | chpasswd
 
 echo "Configuring sudo..."
@@ -504,6 +527,10 @@ grub-mkconfig -o /boot/grub/grub.cfg
 echo "Enabling services..."
 systemctl enable NetworkManager
 systemctl enable sshd
+
+if declare -f apply_default_shell_config >/dev/null 2>&1; then
+    apply_default_shell_config "\$SHELL_PATH" "\$USERNAME"
+fi
 
 echo "System configuration complete!"
 CHROOT

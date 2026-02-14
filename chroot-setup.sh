@@ -30,6 +30,17 @@ else
     echo "Error: install-vars.sh not found!"
     exit 1
 fi
+if [ -f /root/arch-install/shell-configs.sh ]; then
+    source /root/arch-install/shell-configs.sh
+else
+    print_warning "shell-configs.sh not found. Skipping shell configuration. Configure manually after installation"
+fi
+DEFAULT_SHELL=${DEFAULT_SHELL:-/bin/zsh}
+if declare -f resolve_shell_path >/dev/null 2>&1; then
+    SHELL_PATH=$(resolve_shell_path "$DEFAULT_SHELL")
+else
+    SHELL_PATH="/bin/zsh"
+fi
 
 # Set timezone
 print_info "Setting timezone to $TIMEZONE..."
@@ -76,7 +87,7 @@ echo "root:$ROOT_PASSWORD" | chpasswd
 
 # Create user
 print_info "Creating user $USERNAME..."
-useradd -m -G wheel,audio,video,storage,optical,network,power,uucp,input -s /bin/zsh "$USERNAME"
+useradd -m -G wheel,audio,video,storage,optical,network,power,uucp,input -s "$SHELL_PATH" "$USERNAME"
 echo "$USERNAME:$USER_PASSWORD" | chpasswd
 
 # Configure sudo
@@ -118,42 +129,12 @@ print_info "Setting up user directories..."
 mkdir -p "/home/${USERNAME}"/{Documents,Downloads,Pictures,Videos,Projects,Scripts}
 chown -R "${USERNAME}:${USERNAME}" "/home/${USERNAME}"
 
-# Set up basic shell configuration
 print_info "Setting up shell configuration..."
-cat > "/home/${USERNAME}/.zshrc" << 'ZSHRC'
-# Basic zsh configuration - will be replaced by post-install
-export PATH="$HOME/.local/bin:$HOME/bin:$PATH"
-export EDITOR="vim"
-export VISUAL="vim"
-
-# History
-HISTFILE=~/.zsh_history
-HISTSIZE=10000
-SAVEHIST=10000
-setopt appendhistory
-setopt sharehistory
-setopt hist_ignore_dups
-
-# Basic aliases
-alias ls='ls --color=auto'
-alias ll='ls -la'
-alias la='ls -A'
-alias l='ls -CF'
-alias grep='grep --color=auto'
-alias df='df -h'
-alias du='du -h'
-alias free='free -h'
-alias ..='cd ..'
-alias ...='cd ../..'
-
-# Basic prompt (will be enhanced later)
-PS1='%F{green}%n@%m%f:%F{blue}%~%f$ '
-
-# Run neofetch on login (if available)
-command -v fastfetch &> /dev/null && fastfetch || command -v neofetch &> /dev/null && neofetch
-ZSHRC
-
-chown "${USERNAME}:${USERNAME}" "/home/${USERNAME}/.zshrc"
+if declare -f apply_default_shell_config >/dev/null 2>&1; then
+    apply_default_shell_config "$SHELL_PATH" "$USERNAME"
+else
+    print_warning "No shell configuration helper found; skipping default shell config"
+fi
 
 print_success "Chroot configuration complete!"
 echo ""

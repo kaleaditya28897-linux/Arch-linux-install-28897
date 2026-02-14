@@ -30,6 +30,8 @@ else
     INSTALL_PENTEST_TOOLS=true
     INSTALL_OFFICE=true
 fi
+DEFAULT_SHELL=${DEFAULT_SHELL:-/bin/zsh}
+source "$SCRIPT_DIR/shell-configs.sh"
 
 # Print functions
 print_banner() {
@@ -711,25 +713,47 @@ install_office() {
 setup_shell() {
     print_step "Setting Up Shell Environment"
 
-    # Install zsh plugins and tools
-    sudo pacman -S --needed --noconfirm \
-        zsh \
-        zsh-autosuggestions \
-        zsh-syntax-highlighting \
-        zsh-completions \
-        starship
+    local shell_path
+    local resolved_shell
+    resolved_shell=$(resolve_shell_path "$DEFAULT_SHELL")
+    shell_path="$resolved_shell"
 
-    # Copy zsh config
-    if [ -f "$SCRIPT_DIR/configs/zshrc" ]; then
-        cp "$SCRIPT_DIR/configs/zshrc" ~/.zshrc
-    fi
+    setup_zsh() {
+        sudo pacman -S --needed --noconfirm \
+            zsh \
+            zsh-autosuggestions \
+            zsh-syntax-highlighting \
+            zsh-completions \
+            starship
 
-    # Set zsh as default shell
-    if [ "$SHELL" != "/bin/zsh" ]; then
-        chsh -s /bin/zsh
-    fi
+        if [ -f "$SCRIPT_DIR/configs/zshrc" ]; then
+            cp "$SCRIPT_DIR/configs/zshrc" ~/.zshrc
+        fi
 
-    print_success "Shell environment configured"
+        [ "$SHELL" != "$shell_path" ] && chsh -s "$shell_path"
+    }
+
+    case "$shell_path" in
+        /bin/bash)
+            sudo pacman -S --needed --noconfirm bash bash-completion starship
+            [ "$SHELL" != "$shell_path" ] && chsh -s "$shell_path"
+            ;;
+        /usr/bin/fish|/bin/fish)
+            sudo pacman -S --needed --noconfirm fish starship
+            mkdir -p ~/.config/fish
+            if [ -f "$SCRIPT_DIR/configs/config.fish" ]; then
+                cp "$SCRIPT_DIR/configs/config.fish" ~/.config/fish/config.fish
+            fi
+            local fish_exec_path
+            fish_exec_path=$(command -v fish 2>/dev/null || echo "$shell_path")
+            [ "$SHELL" != "$fish_exec_path" ] && chsh -s "$fish_exec_path"
+            ;;
+        /bin/zsh)
+            setup_zsh
+            ;;
+    esac
+
+    print_success "Shell environment configured for $shell_path"
 }
 
 # Setup configuration files

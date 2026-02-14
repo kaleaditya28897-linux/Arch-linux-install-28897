@@ -30,13 +30,17 @@ else
     echo "Error: install-vars.sh not found!"
     exit 1
 fi
+if [ -f /root/arch-install/shell-configs.sh ]; then
+    source /root/arch-install/shell-configs.sh
+else
+    print_warning "shell-configs.sh not found. Skipping shell configuration. Configure manually after installation"
+fi
 DEFAULT_SHELL=${DEFAULT_SHELL:-/bin/zsh}
-case "$DEFAULT_SHELL" in
-    bash|/bin/bash) SHELL_PATH="/bin/bash" ;;
-    fish|fsh|/usr/bin/fish|/bin/fish) SHELL_PATH="/usr/bin/fish" ;;
-    zsh|/bin/zsh|"") SHELL_PATH="/bin/zsh" ;;
-    *) SHELL_PATH="/bin/zsh" ;;
-esac
+if declare -f resolve_shell_path >/dev/null 2>&1; then
+    SHELL_PATH=$(resolve_shell_path "$DEFAULT_SHELL")
+else
+    SHELL_PATH="/bin/zsh"
+fi
 
 # Set timezone
 print_info "Setting timezone to $TIMEZONE..."
@@ -126,89 +130,11 @@ mkdir -p "/home/${USERNAME}"/{Documents,Downloads,Pictures,Videos,Projects,Scrip
 chown -R "${USERNAME}:${USERNAME}" "/home/${USERNAME}"
 
 print_info "Setting up shell configuration..."
-case "$SHELL_PATH" in
-    /bin/zsh)
-        cat > "/home/${USERNAME}/.zshrc" << 'ZSHRC'
-# Basic zsh configuration - will be replaced by post-install
-export PATH="$HOME/.local/bin:$HOME/bin:$PATH"
-export EDITOR="vim"
-export VISUAL="vim"
-
-# History
-HISTFILE=~/.zsh_history
-HISTSIZE=10000
-SAVEHIST=10000
-setopt appendhistory
-setopt sharehistory
-setopt hist_ignore_dups
-
-# Basic aliases
-alias ls='ls --color=auto'
-alias ll='ls -la'
-alias la='ls -A'
-alias l='ls -CF'
-alias grep='grep --color=auto'
-alias df='df -h'
-alias du='du -h'
-alias free='free -h'
-alias ..='cd ..'
-alias ...='cd ../..'
-
-# Basic prompt (will be enhanced later)
-PS1='%F{green}%n@%m%f:%F{blue}%~%f$ '
-
-# Run neofetch on login (if available)
-command -v fastfetch &> /dev/null && fastfetch || command -v neofetch &> /dev/null && neofetch
-ZSHRC
-        chown "${USERNAME}:${USERNAME}" "/home/${USERNAME}/.zshrc"
-        ;;
-    /bin/bash)
-        cat > "/home/${USERNAME}/.bashrc" << 'BASHRC'
-# Basic bash configuration - will be replaced by post-install if needed
-export PATH="$HOME/.local/bin:$HOME/bin:$PATH"
-export EDITOR="vim"
-export VISUAL="vim"
-
-# Simple prompt
-PS1='\[\e[32m\]\u@\h\[\e[0m\]:\[\e[34m\]\w\[\e[0m\]\\$ '
-
-# Show system info on login
-if command -v fastfetch >/dev/null 2>&1; then
-    fastfetch
-elif command -v neofetch >/dev/null 2>&1; then
-    neofetch
+if declare -f apply_default_shell_config >/dev/null 2>&1; then
+    apply_default_shell_config "$SHELL_PATH" "$USERNAME"
+else
+    print_warning "No shell configuration helper found; skipping default shell config"
 fi
-BASHRC
-        chown "${USERNAME}:${USERNAME}" "/home/${USERNAME}/.bashrc"
-        ;;
-    /usr/bin/fish)
-        mkdir -p "/home/${USERNAME}/.config/fish"
-        cat > "/home/${USERNAME}/.config/fish/config.fish" << 'FISH'
-# Basic fish configuration - will be replaced by post-install if needed
-set -gx PATH $HOME/.local/bin $HOME/bin $PATH
-
-# Simple prompt
-function fish_prompt
-    set_color green
-    printf '%s@%s' $USER (hostname -s)
-    set_color normal
-    printf ':'
-    set_color blue
-    printf '%s' (prompt_pwd)
-    set_color normal
-    printf '$ '
-end
-
-# Show system info on login
-if type -q fastfetch
-    fastfetch
-else if type -q neofetch
-    neofetch
-end
-FISH
-        chown -R "${USERNAME}:${USERNAME}" "/home/${USERNAME}/.config/fish"
-        ;;
-esac
 
 print_success "Chroot configuration complete!"
 echo ""

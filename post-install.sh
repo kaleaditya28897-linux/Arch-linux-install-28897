@@ -30,7 +30,8 @@ else
     INSTALL_PENTEST_TOOLS=true
     INSTALL_OFFICE=true
 fi
-DEFAULT_SHELL=${DEFAULT_SHELL:-$SHELL}
+DEFAULT_SHELL=${DEFAULT_SHELL:-/bin/zsh}
+source "$SCRIPT_DIR/shell-configs.sh"
 
 # Print functions
 print_banner() {
@@ -67,15 +68,6 @@ print_step() {
     echo -e "${CYAN}  $1${NC}"
     echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
     echo ""
-}
-
-resolve_shell_path() {
-    case "$1" in
-        bash|/bin/bash) echo "/bin/bash" ;;
-        fish|fsh|/usr/bin/fish|/bin/fish) echo "/usr/bin/fish" ;;
-        zsh|/bin/zsh|"") echo "/bin/zsh" ;;
-        *) print_warning "Unsupported shell '$1', defaulting to zsh"; echo "/bin/zsh" ;;
-    esac
 }
 
 # Check if running as regular user (not root)
@@ -722,35 +714,42 @@ setup_shell() {
     print_step "Setting Up Shell Environment"
 
     local shell_path
-    shell_path=$(resolve_shell_path "$DEFAULT_SHELL")
-    DEFAULT_SHELL="$shell_path"
+    local resolved_shell
+    resolved_shell=$(resolve_shell_path "$DEFAULT_SHELL")
+    shell_path="$resolved_shell"
+
+    setup_zsh() {
+        sudo pacman -S --needed --noconfirm \
+            zsh \
+            zsh-autosuggestions \
+            zsh-syntax-highlighting \
+            zsh-completions \
+            starship
+
+        if [ -f "$SCRIPT_DIR/configs/zshrc" ]; then
+            cp "$SCRIPT_DIR/configs/zshrc" ~/.zshrc
+        fi
+
+        [ "$SHELL" != "$shell_path" ] && chsh -s "$shell_path"
+    }
 
     case "$shell_path" in
         /bin/bash)
             sudo pacman -S --needed --noconfirm bash bash-completion starship
             [ "$SHELL" != "$shell_path" ] && chsh -s "$shell_path"
             ;;
-        /usr/bin/fish)
+        /usr/bin/fish|/bin/fish)
             sudo pacman -S --needed --noconfirm fish starship
             mkdir -p ~/.config/fish
             if [ -f "$SCRIPT_DIR/configs/config.fish" ]; then
                 cp "$SCRIPT_DIR/configs/config.fish" ~/.config/fish/config.fish
             fi
-            [ "$SHELL" != "$shell_path" ] && chsh -s "$shell_path"
+            local fish_exec_path
+            fish_exec_path=$(command -v fish 2>/dev/null || echo "$shell_path")
+            [ "$SHELL" != "$fish_exec_path" ] && chsh -s "$fish_exec_path"
             ;;
-        *)
-            sudo pacman -S --needed --noconfirm \
-                zsh \
-                zsh-autosuggestions \
-                zsh-syntax-highlighting \
-                zsh-completions \
-                starship
-
-            if [ -f "$SCRIPT_DIR/configs/zshrc" ]; then
-                cp "$SCRIPT_DIR/configs/zshrc" ~/.zshrc
-            fi
-
-            [ "$SHELL" != "$shell_path" ] && chsh -s "$shell_path"
+        /bin/zsh)
+            setup_zsh
             ;;
     esac
 
